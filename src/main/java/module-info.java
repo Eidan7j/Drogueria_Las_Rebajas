@@ -3,12 +3,12 @@ module co.edu.uniquindio.poo.drogueriarebajasjfx {
     requires javafx.fxml;
 
 
-    opens co.edu.uniquindio.poo.drogueriarebajasjfx to javafx.fxml;
-    exports co.edu.uniquindio.poo.drogueriarebajasjfx;
-    exports co.edu.uniquindio.poo.drogueriarebajasjfx.controller;
-    opens co.edu.uniquindio.poo.drogueriarebajasjfx.controller to javafx.fxml;
-    exports co.edu.uniquindio.poo.drogueriarebajasjfx.model;
-    opens co.edu.uniquindio.poo.drogueriarebajasjfx.model to javafx.fxml;
-    exports co.edu.uniquindio.poo.drogueriarebajasjfx.viewController;
-    opens co.edu.uniquindio.poo.drogueriarebajasjfx.viewController to javafx.fxml;
+    opens edu.sena.drogueriarebajasjfx to javafx.fxml;
+    exports edu.sena.drogueriarebajasjfx;
+    exports edu.sena.drogueriarebajasjfx.controller;
+    opens edu.sena.drogueriarebajasjfx.controller to javafx.fxml;
+    exports edu.sena.drogueriarebajasjfx.model;
+    opens edu.sena.drogueriarebajasjfx.model to javafx.fxml;
+    exports edu.sena.drogueriarebajasjfx.viewController;
+    opens edu.sena.drogueriarebajasjfx.viewController to javafx.fxml;
 }
