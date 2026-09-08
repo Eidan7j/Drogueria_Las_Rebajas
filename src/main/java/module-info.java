@@ -1,6 +1,7 @@
 module co.edu.uniquindio.poo.drogueriarebajasjfx {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.sql; // 👈 esta línea habilita el acceso a JDBC
 
 
     opens edu.sena.drogueriarebajasjfx to javafx.fxml;

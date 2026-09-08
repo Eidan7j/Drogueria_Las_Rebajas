@@ -1,15 +1,17 @@
 package edu.sena.drogueriarebajasjfx.controller;
 
-import co.edu.uniquindio.poo.drogueriarebajasjfx.model.*;
 import edu.sena.drogueriarebajasjfx.model.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class DrogueriaController {
     private static DrogueriaController instance;
     private Drogueria drogueria;
+    private ClienteDAO clienteDAO = new ClienteDAO();
+
 
     private DrogueriaController() {
         // Inicializamos la droguería con listas vacías para evitar NullPointerException
@@ -21,12 +23,26 @@ public class DrogueriaController {
         drogueria.crearProducto(new Producto("001", "Aspirina", 5000, LocalDateTime.now().plusMonths(6)));
         drogueria.crearProducto(new Producto("002", "Ibuprofeno", 8500, LocalDateTime.now().plusMonths(12)));
     }
+// --- GESTION PARA CLIENTES ---
+
+    public void crearCliente(Cliente c) {
+        clienteDAO.insertarCliente(c);
+    }
+
+    public boolean eliminarCliente(String cedula) {
+        return clienteDAO.eliminarCliente(cedula);
+    }
+
+    public boolean actualizarCliente(String cedula, Cliente c) {
+        return clienteDAO.actualizarCliente(cedula, c);
+    }
 
     public static DrogueriaController getInstance() {
         if (instance == null) {
             instance = new DrogueriaController();
         }
         return instance;
+
     }
 
     public Drogueria getDrogueria() {
@@ -39,11 +55,11 @@ public class DrogueriaController {
     public boolean actualizarProducto(String serie, Producto p) { return drogueria.actualizarProducto(serie, p); }
     public Producto buscarProducto(String serie) { return drogueria.buscarProducto(serie); }
 
-    // --- PUENTES PARA CLIENTES ---
-    public void crearCliente(Cliente c) { drogueria.crearCliente(c); }
-    public boolean eliminarCliente(String cedula) { return drogueria.eliminarCliente(cedula); }
-    public boolean actualizarCliente(String cedula, Cliente c) { return drogueria.actualizarCliente(cedula, c); }
 
+
+    public List<Cliente> obtenerClientes() {
+        return clienteDAO.listarClientes();
+    }
     // --- PUENTES PARA ADMINISTRATIVOS ---
     public void crearAdministrativo(Administrativo a) { drogueria.crearAdministrativo(a); }
     public boolean eliminarAdministrativo(String cedula) { return drogueria.eliminarAdministrativo(cedula); }

@@ -3,7 +3,7 @@ package edu.sena.drogueriarebajasjfx.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class Drogueria {
+public class Drogueria { // aqui vemos la logica central de todas las clasaes ya que es la clase madre
     private String direccion;
     private double nit;
     private String web;

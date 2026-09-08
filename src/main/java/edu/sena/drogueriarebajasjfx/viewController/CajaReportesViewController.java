@@ -1,7 +1,6 @@
 package edu.sena.drogueriarebajasjfx.viewController;
 
 import edu.sena.drogueriarebajasjfx.controller.DrogueriaController;
-import co.edu.uniquindio.poo.drogueriarebajasjfx.model.*;
 import edu.sena.drogueriarebajasjfx.model.Caja;
 import edu.sena.drogueriarebajasjfx.model.Devolucion;
 import edu.sena.drogueriarebajasjfx.model.Venta;
