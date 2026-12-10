@@ -9,7 +9,7 @@ public class ProductoViewController {
     DrogueriaController mfc = DrogueriaController.getInstance();
 
     /**
-     * Este método se llamaría desde el botón "Guardar" de tu interfaz
+     * Este método se llamaría desde el botón "Guardar" de la interfaz
      */
     public void guardarProducto(String serie, String nombre, double precio, LocalDateTime fechaVencimiento) {
         Producto nuevo = new Producto(serie, nombre, precio, fechaVencimiento);

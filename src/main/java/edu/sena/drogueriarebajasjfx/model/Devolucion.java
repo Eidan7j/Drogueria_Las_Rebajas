@@ -1,5 +1,6 @@
 package edu.sena.drogueriarebajasjfx.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Devolucion {
@@ -9,10 +10,12 @@ public class Devolucion {
 
     private Venta theVentaDevolucion;
     private Inventario theInventarioDevolucion;
-    private List<Producto>listproductoDevolucion;
+    private List<Producto> listproductoDevolucion;
     private Reporte theReporteDevolucion;
 
-    public Devolucion(String fechaDevolucion, List<Producto> listproductoDevolucion, String motivoDevolucion, String productoDevolucion, Inventario theInventarioDevolucion, Reporte theReporteDevolucion, Venta theVentaDevolucion) {
+    public Devolucion(String fechaDevolucion, List<Producto> listproductoDevolucion, String motivoDevolucion,
+                      String productoDevolucion, Inventario theInventarioDevolucion,
+                      Reporte theReporteDevolucion, Venta theVentaDevolucion) {
         this.fechaDevolucion = fechaDevolucion;
         this.listproductoDevolucion = listproductoDevolucion;
         this.motivoDevolucion = motivoDevolucion;
@@ -22,6 +25,68 @@ public class Devolucion {
         this.theVentaDevolucion = theVentaDevolucion;
     }
 
+    // Constructor privado usado por el Builder
+    private Devolucion(Builder builder) {
+        this.fechaDevolucion = builder.fechaDevolucion;
+        this.motivoDevolucion = builder.motivoDevolucion;
+        this.productoDevolucion = builder.productoDevolucion;
+        this.theVentaDevolucion = builder.theVentaDevolucion;
+        this.theInventarioDevolucion = builder.theInventarioDevolucion;
+        this.listproductoDevolucion = builder.listproductoDevolucion != null ? builder.listproductoDevolucion : new ArrayList<>();
+        this.theReporteDevolucion = builder.theReporteDevolucion;
+    }
+
+    // --- PATRÓN BUILDER ---
+    public static class Builder {
+        private String fechaDevolucion;
+        private String motivoDevolucion;
+        private String productoDevolucion;
+        private Venta theVentaDevolucion;
+        private Inventario theInventarioDevolucion;
+        private List<Producto> listproductoDevolucion = new ArrayList<>();
+        private Reporte theReporteDevolucion;
+
+        public Builder fechaDevolucion(String fechaDevolucion) {
+            this.fechaDevolucion = fechaDevolucion;
+            return this;
+        }
+
+        public Builder motivoDevolucion(String motivoDevolucion) {
+            this.motivoDevolucion = motivoDevolucion;
+            return this;
+        }
+
+        public Builder productoDevolucion(String productoDevolucion) {
+            this.productoDevolucion = productoDevolucion;
+            return this;
+        }
+
+        public Builder venta(Venta theVentaDevolucion) {
+            this.theVentaDevolucion = theVentaDevolucion;
+            return this;
+        }
+
+        public Builder inventario(Inventario theInventarioDevolucion) {
+            this.theInventarioDevolucion = theInventarioDevolucion;
+            return this;
+        }
+
+        public Builder listaProductos(List<Producto> listproductoDevolucion) {
+            this.listproductoDevolucion = listproductoDevolucion;
+            return this;
+        }
+
+        public Builder reporte(Reporte theReporteDevolucion) {
+            this.theReporteDevolucion = theReporteDevolucion;
+            return this;
+        }
+
+        public Devolucion build() {
+            return new Devolucion(this);
+        }
+    }
+
+    // --- GETTERS Y SETTERS ---
     public String getFechaDevolucion() {
         return fechaDevolucion;
     }
@@ -82,22 +147,15 @@ public class Devolucion {
     public String gestionDevolucion(Producto producto, String motivo) {
         if (producto == null) return "Error: Producto nulo";
 
-        // 1. Agregar producto a la lista interna de esta devolución
         if (listproductoDevolucion != null) {
             listproductoDevolucion.add(producto);
         }
-
-        // 2. Responsabilidad de Inventario: Reincorporar stock
         if (theInventarioDevolucion != null) {
             theInventarioDevolucion.agregarProducto(producto);
         }
-
-        // 3. Responsabilidad de Venta: Mantener su historial de devoluciones
         if (theVentaDevolucion != null) {
             theVentaDevolucion.getListaDevoluciones().add(this);
         }
-
-        // 4. Responsabilidad de Reporte: Auditoría
         if (theReporteDevolucion != null) {
             theReporteDevolucion.registrarDevolucion(this);
         }
@@ -106,6 +164,4 @@ public class Devolucion {
                 " | Motivo: " + motivo +
                 " | Fecha: " + fechaDevolucion;
     }
-
-
 }

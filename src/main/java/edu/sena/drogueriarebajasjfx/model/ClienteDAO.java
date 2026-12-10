@@ -7,35 +7,37 @@ import java.util.List;
 public class ClienteDAO {
 
     // INSERTAR CLIENTE
-    public void insertarCliente(Cliente c) {
-        String sql = "INSERT INTO cliente (cedula, direccion, nombrePersona, targetaCliente) VALUES (?, ?, ?, ?)";
+    public boolean insertarCliente(Cliente c) {
+        String sql = "INSERT INTO cliente (idCliente, nombre, telefono) VALUES (?, ?, ?)";
         try (Connection con = ConexionBD.conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, c.getCedula());
-            ps.setString(2, c.getDirreccion());
-            ps.setString(3, c.getNombrePersona());
-            ps.setString(4, c.getTargetaCliente());
-            ps.executeUpdate();
-            System.out.println("✅ Cliente insertado correctamente.");
+            ps.setString(1, c.getCedula());        // Guarda en idCliente
+            ps.setString(2, c.getNombrePersona());  // Guarda en nombre
+            ps.setString(3, c.getDirreccion());     // Guarda en telefono
+            int filas = ps.executeUpdate();
+            if (filas > 0) {
+                System.out.println("✅ Cliente insertado correctamente.");
+                return true;
+            }
         } catch (SQLException e) {
             System.out.println("❌ Error al insertar cliente: " + e.getMessage());
         }
+        return false;
     }
-
 
     // LISTAR CLIENTES
     public List<Cliente> listarClientes() {
         List<Cliente> lista = new ArrayList<>();
-        String sql = "SELECT * FROM cliente";
+        String sql = "SELECT idCliente, nombre, telefono FROM cliente";
         try (Connection con = ConexionBD.conectar();
              Statement st = con.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 Cliente c = new Cliente(
-                        rs.getString("cedula"),
-                        rs.getString("direccion"),
-                        rs.getString("nombrePersona"),
-                        rs.getString("targetaCliente")
+                        rs.getString("idCliente"),
+                        rs.getString("telefono"),
+                        rs.getString("nombre"),
+                        "N/A"
                 );
                 lista.add(c);
             }
@@ -45,17 +47,14 @@ public class ClienteDAO {
         return lista;
     }
 
-
-
     // ACTUALIZAR CLIENTE
     public boolean actualizarCliente(String cedula, Cliente c) {
-        String sql = "UPDATE cliente SET direccion = ?, nombrePersona = ?, targetaCliente = ? WHERE cedula = ?";
+        String sql = "UPDATE cliente SET nombre = ?, telefono = ? WHERE idCliente = ?";
         try (Connection con = ConexionBD.conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, c.getDirreccion());
-            ps.setString(2, c.getNombrePersona());
-            ps.setString(3, c.getTargetaCliente());
-            ps.setString(4, cedula);
+            ps.setString(1, c.getNombrePersona());
+            ps.setString(2, c.getDirreccion());
+            ps.setString(3, cedula);
             int filas = ps.executeUpdate();
             if (filas > 0) {
                 System.out.println("✅ Cliente actualizado correctamente.");
@@ -67,10 +66,9 @@ public class ClienteDAO {
         return false;
     }
 
-
     // ELIMINAR CLIENTE
     public boolean eliminarCliente(String cedula) {
-        String sql = "DELETE FROM cliente WHERE cedula = ?";
+        String sql = "DELETE FROM cliente WHERE idCliente = ?";
         try (Connection con = ConexionBD.conectar();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, cedula);

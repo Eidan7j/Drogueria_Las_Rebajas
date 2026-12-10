@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="edu.sena.drogueriarebajasjfx.controller.PosControllerEvidencia"
+            prefHeight="400.0" prefWidth="600.0">
+
+    <!-- MENÚ LATERAL -->
+    <left>
+        <VBox spacing="15" styleClass="sidebar">
+            <padding><Insets top="20" right="15" bottom="20" left="15"/></padding>
+            <Label text="Droguería Las Rebajas" styleClass="logo-text"/>
+            <Button text="Ventas POS" styleClass="menu-btn, active"/>
+            <Button text="Inventario" styleClass="menu-btn"/>
+            <Button text="Reportes" styleClass="menu-btn"/>
+            <Button text="Usuarios" styleClass="menu-btn"/>
+            <Region VBox.vgrow="ALWAYS" />
+            <Button text="Cerrar Sesión" styleClass="menu-btn, logout-btn"/>
+        </VBox>
+    </left>
+
+    <!-- ÁREA CENTRAL DE VENTAS -->
+    <center>
+        <VBox spacing="10">
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+            <HBox spacing="10">
+                <TextField fx:id="txtBuscarProducto" promptText="Código o nombre del producto..." HBox.hgrow="ALWAYS"/>
+                <Button text="Buscar y Agregar" onAction="#buscarProducto" styleClass="btn-primary"/>
+            </HBox>
+
+            <TableView fx:id="tablaVentas" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colProducto" text="Producto" prefWidth="250"/>
+                    <TableColumn fx:id="colCantidad" text="Cantidad" prefWidth="80"/>
+                    <TableColumn fx:id="colPrecio" text="Precio Unit." prefWidth="120"/>
+                    <TableColumn fx:id="colSubtotal" text="Subtotal" prefWidth="120"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="20" alignment="CENTER_RIGHT">
+                <VBox spacing="5">
+                    <Label text="Medio de Pago:"/>
+                    <ComboBox fx:id="cbMedioPago"/>
+                    <Label text="Efectivo Recibido:"/>
+                    <TextField fx:id="txtEfectivoRecibido" onKeyReleased="#calcularCambio"/>
+                </VBox>
+                <VBox spacing="5" alignment="CENTER_RIGHT" styleClass="totales-caja">
+                    <HBox spacing="10"><Label text="Subtotal:"/><Label fx:id="lblSubtotal" text="$0.00"/></HBox>
+                    <HBox spacing="10"><Label text="Descuento:"/><Label fx:id="lblDescuento" text="$0.00"/></HBox>
+                    <HBox spacing="10"><Label text="TOTAL:" styleClass="lbl-total"/><Label fx:id="lblTotal" text="$0.00" styleClass="lbl-total"/></HBox>
+                    <HBox spacing="10"><Label text="Cambio:"/><Label fx:id="lblCambio" text="$0.00" styleClass="lbl-cambio"/></HBox>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_RIGHT">
+                <Button text="GENERAR FACTURA" onAction="#generarFactura" styleClass="btn-success"/>
+            </HBox>
+        </VBox>
+    </center>
+
+</BorderPane>

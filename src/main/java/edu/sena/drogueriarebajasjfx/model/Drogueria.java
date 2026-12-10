@@ -1,5 +1,5 @@
 package edu.sena.drogueriarebajasjfx.model;
-
+import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -9,14 +9,15 @@ public class Drogueria { // aqui vemos la logica central de todas las clasaes ya
     private String web;
 
     //relaciones
-    private List<Venta>listVentaDrogueria;
+    private List<Venta> listVentaDrogueria;
     private List<Producto> listInventarioStock;
     private List<Persona> listpersonaDrogueria;
     private List<Inventario> listInventarioDrogueria;
     private List<Reporte> listReporteDrogueria;
     private List<Caja> listCajaDrogueria;
     private List<Devolucion> listDevolucionDrogueria;
-
+    // --- PATRÓN OBSERVER (Lista de suscriptores) ---
+    private List<ObservadorVencimiento> observadoresVencimiento = new ArrayList<>();
     public Drogueria(String direccion, List<Caja> listCajaDrogueria, List<Devolucion> listDevolucionDrogueria, List<Inventario> listInventarioDrogueria, List<Producto> listInventarioStock, List<Persona> listpersonaDrogueria, List<Reporte> listReporteDrogueria, List<Venta> listVentaDrogueria, double nit, String web) {
         this.direccion = direccion;
         this.listCajaDrogueria = listCajaDrogueria;
@@ -126,12 +127,14 @@ public class Drogueria { // aqui vemos la logica central de todas las clasaes ya
     //incluir iva incluido en factura final
 
 
-
-
     // --- GESTIÓN DE PRODUCTOS ---
 
     public void crearProducto(Producto nuevoProducto) {
         listInventarioStock.add(nuevoProducto);
+        if (nuevoProducto.getFechaVencimiento() != null
+                && LocalDateTime.now().isAfter(nuevoProducto.getFechaVencimiento())) {
+            notificarObservadoresVencimiento(nuevoProducto);
+        }
     }
 
     public boolean actualizarProducto(String numSerie, Producto productoActualizado) {
@@ -232,7 +235,7 @@ public class Drogueria { // aqui vemos la logica central de todas las clasaes ya
 
     public String ideaFidelizacion() {
         return "Plan 'Cliente Oro': Por cada 10 compras superiores a $50.000, " +
-               "el cliente recibe un bono del 15% de descuento en medicamentos genéricos.";
+                "el cliente recibe un bono del 15% de descuento en medicamentos genéricos.";
     }
 
     /**
@@ -242,4 +245,82 @@ public class Drogueria { // aqui vemos la logica central de todas las clasaes ya
         return listDevolucionDrogueria;
     }
 
+
+    // --- AUTENTICACIÓN DE ADMINISTRATIVO ---
+
+    public Administrativo buscarAdministrativoPorCarnet(String carnet) {
+        for (Persona p : listpersonaDrogueria) {
+            if (p instanceof Administrativo) {
+                Administrativo admin = (Administrativo) p;
+                if (admin.getCarnetAdmin().equals(carnet)) {
+                    return admin;
+                }
+            }
+        }
+        return null;
+    }
+
+    public String iniciarSesionAdmin(String carnet, String contrasenia) {
+        Administrativo admin = buscarAdministrativoPorCarnet(carnet);
+        if (admin == null) {
+            return "No existe un administrativo con ese carnet.";
+        }
+        // Reutiliza directamente tu interfaz ISesion
+        return admin.inicioSesion(contrasenia);
+    }
+
+//BUILDE
+    // patron de diseño creacional Builder que no s soluciona la elaboracion de objetos largos
+    //de forma mas facil sin confundir los datos que van en sus parametros, asi el codigo
+    //se lee mas como un lenguaje natural y facilita el entendiemienot para futuro mantenimiento
+
+    // --- GESTIÓN DE VENTAS (USANDO BUILDER) ---
+    public void registrarVenta(double valorTotal, TipoDePago tipoDePago) {
+        double nuevoId = listVentaDrogueria.size() + 1;
+        String fechaActual = LocalDateTime.now()
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
+        Venta nuevaVenta = new Venta.Builder()
+                .numDeVenta(nuevoId)
+                .valor(valorTotal)
+                .fecha(fechaActual)
+                .tipoDePago(tipoDePago)
+                .build();
+
+        listVentaDrogueria.add(nuevaVenta);
+    }
+
+    // --- GESTIÓN DE DEVOLUCIONES (USANDO BUILDER) ---
+    public void registrarDevolucion(Venta venta, String motivo) {
+        String fechaActual = LocalDateTime.now()
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String detalleMotivo = "Venta #" + (int) venta.getNumDeVenta() + " - " + motivo;
+
+        Devolucion nuevaDevolucion = new Devolucion.Builder()
+                .fechaDevolucion(fechaActual)
+                .motivoDevolucion(detalleMotivo)
+                .productoDevolucion("Devolución de venta")
+                .venta(venta)
+                .build();
+
+        listDevolucionDrogueria.add(nuevaDevolucion);
+        if (venta.getListaDevoluciones() != null) {
+            venta.getListaDevoluciones().add(nuevaDevolucion);
+        }
+    }
+
+//metodos de suscripcion y notificacion para utilizar el patron Observer
+    public void agregarObservadorVencimiento(ObservadorVencimiento observador) {
+        observadoresVencimiento.add(observador);
+    }
+
+    public void eliminarObservadorVencimiento(ObservadorVencimiento observador) {
+        observadoresVencimiento.remove(observador);
+    }
+
+    private void notificarObservadoresVencimiento(Producto producto) {
+        for (ObservadorVencimiento obs : observadoresVencimiento) {
+            obs.notificarProductoVencido(producto);
+        }
+    }
 }

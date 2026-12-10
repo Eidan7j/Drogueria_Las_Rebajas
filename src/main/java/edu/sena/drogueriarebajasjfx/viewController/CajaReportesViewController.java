@@ -31,7 +31,7 @@ public class CajaReportesViewController {
         colBase.setCellValueFactory(new PropertyValueFactory<>("baseEfectivo"));
         colApertura.setCellValueFactory(new PropertyValueFactory<>("horaApertura"));
         colCierre.setCellValueFactory(new PropertyValueFactory<>("horaCierre"));
-        
+
         colVentaNum.setCellValueFactory(new PropertyValueFactory<>("numDeVenta"));
         colVentaValor.setCellValueFactory(new PropertyValueFactory<>("valor"));
         colVentaFecha.setCellValueFactory(new PropertyValueFactory<>("fecha"));
@@ -64,6 +64,31 @@ public class CajaReportesViewController {
             seleccion.setHoraCierre(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
             actualizarDatos();
         }
+    }
+
+    @FXML
+    void onRegistrarDevolucion() {
+        Venta ventaSeleccionada = tblVentas.getSelectionModel().getSelectedItem();
+        if (ventaSeleccionada == null) {
+            Alert alerta = new Alert(Alert.AlertType.WARNING);
+            alerta.setTitle("Selección requerida");
+            alerta.setHeaderText(null);
+            alerta.setContentText("Por favor, seleccione primero una venta de la tabla 'Historial de Ventas'.");
+            alerta.showAndWait();
+            return;
+        }
+
+        TextInputDialog dialogo = new TextInputDialog();
+        dialogo.setTitle("Registrar Devolución");
+        dialogo.setHeaderText("Devolución para la Venta #" + (int) ventaSeleccionada.getNumDeVenta());
+        dialogo.setContentText("Ingrese el motivo de la devolución:");
+
+        dialogo.showAndWait().ifPresent(motivo -> {
+            if (!motivo.trim().isEmpty()) {
+                mfc.registrarDevolucion(ventaSeleccionada, motivo.trim());
+                actualizarDatos();
+            }
+        });
     }
 
     @FXML

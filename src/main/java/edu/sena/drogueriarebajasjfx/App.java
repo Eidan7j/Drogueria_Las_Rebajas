@@ -6,22 +6,24 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import java.io.IOException;
+import edu.sena.drogueriarebajasjfx.controller.LoginViewController;
 
 public class App extends Application {
 
-    @Override
-    public void start(Stage stage) throws IOException {
         // Cargamos la vista de ventas que creamos anteriormente
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("view/VentasView.fxml"));
-        Parent root = loader.load();
-        
-        Scene scene = new Scene(root);
-        stage.setTitle("Droguería Las Rebajas - Sistema POS");
-        stage.setScene(scene);
-        stage.show();
-    }
+        @Override
+        public void start (Stage stage) throws IOException {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("view/LoginView.fxml"));
+            Parent root = loader.load();
 
-    public static void main(String[] args) {
-        launch();
+            Scene scene = new Scene(root);
+            stage.setTitle("Droguería Las Rebajas - Inicio de Sesión");
+            stage.setScene(scene);
+            stage.show();
+        }
+
+
+        public static void main (String[]args){
+            launch();
+        }
     }
-}

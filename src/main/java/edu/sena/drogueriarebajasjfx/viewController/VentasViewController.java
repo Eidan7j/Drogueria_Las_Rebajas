@@ -11,6 +11,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import java.io.IOException;
+import edu.sena.drogueriarebajasjfx.model.TipoDePago;
 
 public class VentasViewController {
 
@@ -19,6 +20,7 @@ public class VentasViewController {
     
     // Lista observable para la tabla (Reactiva)
     private ObservableList<Producto> listaVentaActual = FXCollections.observableArrayList();
+    private double totalActual = 0.0;
 
     @FXML private TextField txtCodigoProducto;
     @FXML private Button btnAgregarItem;
@@ -56,10 +58,13 @@ public class VentasViewController {
 
     private void configurarEventos() {
         btnAgregarItem.setOnAction(event -> manejarAgregarProducto());
-        
-        // Listener para calcular el cambio automáticamente cuando escriben el efectivo
+
         txtEfectivoRecibido.textProperty().addListener((observable, oldValue, newValue) -> {
             calcularCambio();
+        });
+
+        txtDescuento.textProperty().addListener((observable, oldValue, newValue) -> {
+            actualizarTotales();
         });
     }
 
@@ -90,10 +95,6 @@ public class VentasViewController {
      * MÉTODO: Lógica de cálculos financieros
      */
     private void actualizarTotales() {
-        double subtotal = listaVentaActual.stream()
-                .mapToDouble(Producto::getPrecio)
-                .sum();
-
         double porcentajeDescuento = 0;
         try {
             if (!txtDescuento.getText().isEmpty()) {
@@ -103,28 +104,28 @@ public class VentasViewController {
             porcentajeDescuento = 0;
         }
 
-        double descuento = subtotal * (porcentajeDescuento / 100);
-        double total = subtotal - descuento;
+        double subtotal = mfc.calcularSubtotalVenta(listaVentaActual);
+        double iva = mfc.calcularIvaVenta(subtotal);
+        totalActual = mfc.calcularTotalFinalVenta(listaVentaActual, porcentajeDescuento);
 
-        lblSubtotal.setText(String.format("SUBTOTAL: $%.2f", subtotal));
-        lblTotalPagar.setText(String.format("TOTAL A PAGAR: $%.2f", total));
-        
+        // Muestra subtotal e IVA sin obligarte a modificar el archivo FXML
+        lblSubtotal.setText(String.format("SUBTOTAL: $%.2f | IVA (19%%): $%.2f", subtotal, iva));
+        lblTotalPagar.setText(String.format("TOTAL A PAGAR: $%.2f", totalActual));
+
         calcularCambio();
     }
 
     private void calcularCambio() {
         try {
-            String totalStr = lblTotalPagar.getText().replace("TOTAL A PAGAR: $", "").replace(",", ".");
-            double total = Double.parseDouble(totalStr);
             double recibido = Double.parseDouble(txtEfectivoRecibido.getText());
-            
-            double cambio = recibido - total;
+            double cambio = mfc.calcularCambioVenta(recibido, totalActual);
+
             if (cambio >= 0) {
                 lblCambio.setText(String.format("CAMBIO: $%.2f", cambio));
             } else {
                 lblCambio.setText("CAMBIO: $0.00 (Falta dinero)");
             }
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             lblCambio.setText("CAMBIO: $0.00");
         }
     }
@@ -138,10 +139,19 @@ public class VentasViewController {
             mostrarAlerta("Error", "No hay productos en la venta actual.");
             return;
         }
-        
-        // Aquí llamarías a mfc.getDrogueria().crearVenta(...)
-        mostrarAlerta("Éxito", "Factura generada correctamente.");
+    //Primera línea: solo revisa si escribiste algo en la cajita de descuento (txtDescuento). Si está vacía, usa 0.0; si escribiste un número
+        // (por ejemplo 10), lo convierte a decimal.
+        double descuento = txtDescuento.getText().isEmpty() ? 0.0 : Double.parseDouble(txtDescuento.getText());
+
+        //Segunda línea: en vez de que la pantalla de ventas haga todo por partes, simplemente le dice a la fachada:
+        // "toma estos productos, este descuento y este medio de pago, y encárgate tú de calcular el IVA,
+        // restar el descuento y guardar la venta".
+        mfc.procesarVentaCompleta(listaVentaActual, descuento, TipoDePago.EFECTIVO);
+
+        mostrarAlerta("Éxito", "Factura generada y venta registrada correctamente.");
         listaVentaActual.clear();
+        txtDescuento.clear();
+        txtEfectivoRecibido.clear();
         actualizarTotales();
     }
 
