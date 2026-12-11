@@ -1,4 +1,6 @@
-package edu.sena.drogueriarebajasjfx.model;
+package edu.sena.drogueriarebajasjfx.model.BaseDatosInterna;
+
+import edu.sena.drogueriarebajasjfx.model.Cliente;
 
 import java.sql.*;
 import java.util.ArrayList;

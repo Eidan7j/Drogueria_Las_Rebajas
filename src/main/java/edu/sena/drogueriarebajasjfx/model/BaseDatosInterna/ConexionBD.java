@@ -1,4 +1,4 @@
-package edu.sena.drogueriarebajasjfx.model;
+package edu.sena.drogueriarebajasjfx.model.BaseDatosInterna;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

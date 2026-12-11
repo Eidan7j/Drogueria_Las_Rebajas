@@ -15,4 +15,6 @@ module co.edu.uniquindio.poo.drogueriarebajasjfx {
 
     opens edu.sena.drogueriarebajasjfx.controller to javafx.fxml;
     exports edu.sena.drogueriarebajasjfx.controller;
+    exports edu.sena.drogueriarebajasjfx.model.BaseDatosInterna;
+    opens edu.sena.drogueriarebajasjfx.model.BaseDatosInterna to javafx.fxml;
 }

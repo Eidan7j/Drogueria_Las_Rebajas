@@ -2,9 +2,10 @@ package edu.sena.drogueriarebajasjfx.controller;
 
 import edu.sena.drogueriarebajasjfx.model.Producto;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class ProductoViewController {
-    
+
     // Instancia del puente
     DrogueriaController mfc = DrogueriaController.getInstance();
 
@@ -22,17 +23,17 @@ public class ProductoViewController {
      */
     public void eliminarProducto(String serie) {
         boolean exito = mfc.eliminarProducto(serie);
-        if(exito) {
+        if (exito) {
             System.out.println("Producto eliminado.");
         } else {
             System.out.println("No se encontró el producto.");
         }
     }
-    
+
     /**
-     * Para llenar una tabla en JavaFX
+     * Para llenar la tabla en JavaFX directamente desde MySQL
      */
-    public java.util.List<Producto> obtenerListaProductos() {
-        return mfc.getDrogueria().getListInventarioStock();
+    public List<Producto> obtenerListaProductos() {
+        return mfc.obtenerProductos();
     }
 }
